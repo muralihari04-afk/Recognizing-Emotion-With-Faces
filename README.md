@@ -84,6 +84,9 @@ pip install torch; pip install torchvision
 ├── ip.py                  # Phone camera feed only (connection test)
 └── README.md
 ```
+## Testing
+
+I tested the recogniser with my own face and with photos of different expressions shown on my phone. It labelled my face Neutral, an angry face in a photo Angry, and a crying baby in a photo Sad. This was an informal test with a few images, not a measurement of accuracy.
 
 ## Limitations
 
