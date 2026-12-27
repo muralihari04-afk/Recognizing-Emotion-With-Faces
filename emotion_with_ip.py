@@ -8,7 +8,7 @@ import os
 os.environ["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"] = "1"
 er = EmotionRecognition(device='cpu')
 del os.environ["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"]
-url='http://192.168.1.33:8080/shot.jpg'
+url='http://192.168.1.33:8080/shot.jpg' # paste the server ip address before the forward slash
 
 while True:
     imgPath=urllib.request.urlopen(url)
