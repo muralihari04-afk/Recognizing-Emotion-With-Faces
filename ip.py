@@ -5,7 +5,8 @@ import imutils
 
 
 
-url='http://192.168.1.33:8080/shot.jpg'
+url='http://192.168.1.33:8080/shot.jpg' # paste the server ip address before the forward slash
+
 
 while True:
     imgPath=urllib.request.urlopen(url)
