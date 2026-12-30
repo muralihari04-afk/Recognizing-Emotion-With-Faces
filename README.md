@@ -34,11 +34,19 @@ I did not train the model. This project is about setting up and running an exist
 2. The script requests that image in a loop, decodes it with OpenCV, runs the emotion recogniser on it (`emotion_with_ip.py` only), resizes it to 450 pixels wide and shows it.
 3. Use `ip.py` first to check that the phone feed works, then run `emotion_with_ip.py`.
 
-### Note on the model-loading setting
+### Problem: the library would not load
 
-The scripts set the environment variable `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD` to `1` only while the model loads, and remove it straight afterwards. Newer versions of PyTorch load model files in a safer "weights only" mode by default, and the older model format used by the library needed this check relaxed in my set-up.
+Creating `EmotionRecognition` failed with this error, raised while the library's face detector (`MTCNN` from `facenet-pytorch`) loaded its model file:
 
-This is a security trade-off: loading old-format model files can run code hidden inside them. Only use this setting for model files you trust, such as the ones that come with the library, and keep it switched on for as short a time as possible, as the scripts do.
+```text
+_pickle.UnpicklingError: Cannot use `weights_only=True` with a checkpoint that is not in the zipfile format
+```
+
+**Cause:** PyTorch 2.6 changed `torch.load` to use a safer `weights_only=True` mode by default, and the detector's model file is in an older format that this mode cannot read.
+
+**Fix:** the scripts set the environment variable `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD` to `1` only while the models load, and remove it straight afterwards.
+
+**Security trade-off:** loading old-format model files can run code hidden inside them. Only use this setting for model files you trust, such as the ones installed with the library, and keep it switched on for as short a time as possible.
 
 ## Requirements
 
@@ -53,9 +61,7 @@ This is a security trade-off: loading old-format model files can run code hidden
 git clone https://github.com/muralihari04-afk/Recognizing-Emotion-With-Faces.git
 cd Recognizing-Emotion-With-Faces
 pip install opencv-python numpy imutils facial-emotion-recognition
-pip install torch; pip install torchvision 
 ```
-
 ## Usage
 
 1. Open a terminal in the project folder.
@@ -68,6 +74,11 @@ pip install torch; pip install torchvision
    5. Open `ip.py` and `emotion_with_ip.py` and change the `url` line to your phone's address.
    6. Run `python ip.py` to check the feed, then `python emotion_with_ip.py`.
 5. Face the camera. Detected faces are labelled with their emotions.
+
+
+## Testing
+
+I tested the recogniser with my own face and with photos of different expressions shown on my phone. It labelled my face Neutral, an angry face in a photo Angry, and a crying baby in a photo Sad. This was an informal test with a few images, not a measurement of accuracy.
 
 ## Security and Privacy
 
@@ -84,9 +95,6 @@ pip install torch; pip install torchvision
 ├── ip.py                  # Phone camera feed only (connection test)
 └── README.md
 ```
-## Testing
-
-I tested the recogniser with my own face and with photos of different expressions shown on my phone. It labelled my face Neutral, an angry face in a photo Angry, and a crying baby in a photo Sad. This was an informal test with a few images, not a measurement of accuracy.
 
 ## Limitations
 
